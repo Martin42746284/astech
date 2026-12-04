@@ -114,7 +114,18 @@ INSERT INTO settings (key, value) VALUES
   ('stat', 'À compléter'),
   ('nif', 'À compléter'),
   ('rcs', 'À compléter'),
-  ('director', 'Rajaonarison Andry'),
+  ('editor_name', 'Martin Manampisoa'),
+  ('editor_email', 'martin.manampisoa42@gmail.com'),
+  ('editor_whatsapp', '+261386985654'),
+  ('director', 'ASTECH – Bureau d''études et entreprise de construction
+Nosy Be, Madagascar
+Tél. : +261 32 60 955 61 / +261 32 60 955 61
+E-mail : rjustmiravo@gmail.com
+STAT : 41002 71 2014 0 10229
+du 13/06/2022
+N°01444579/DGI-J
+NIF : 2001643024
+RCS : NB 2014 A 027'),
   ('stat_projects', '100'),
   ('about_fr', 'ASTECH est un bureau d''études et une entreprise de construction à Madagascar. Nous accompagnons nos clients de la conception à la livraison.'),
   ('about_mg', 'ASTECH dia biraon''ny fandalinana sy orinasa mpanorina eto Madagasikara. Manampy ny mpanjifa izahay manomboka amin''ny famolavolana ka hatramin''ny fanolorana.')

@@ -18,7 +18,12 @@ const GROUPS: { tab: string; fields: { k: string; l: string; area?: boolean }[] 
     { k: "hours_fr", l: "Horaires (FR)" }, { k: "hours_mg", l: "Horaires (MG)" }, { k: "facebook", l: "Lien Facebook" },
     { k: "stat_projects", l: "Nombre de projets réalisés (accueil)" } ] },
   { tab: "Textes", fields: [ { k: "about_fr", l: "Notre histoire (FR)", area: true }, { k: "about_mg", l: "Notre histoire (MG)", area: true } ] },
-  { tab: "Légal", fields: [ { k: "stat", l: "STAT" }, { k: "nif", l: "NIF" }, { k: "rcs", l: "RCS" }, { k: "director", l: "Directeur de la publication" } ] },
+  { tab: "Légal", fields: [
+    { k: "editor_name", l: "Nom de l'éditeur du site" },
+    { k: "editor_email", l: "E-mail de l'éditeur du site" },
+    { k: "editor_whatsapp", l: "WhatsApp de l'éditeur du site" },
+    { k: "director", l: "Directeur de la publication", area: true },
+  ] },
 ];
 
 function Page() {
