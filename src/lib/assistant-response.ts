@@ -2,6 +2,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
+export function removeAssistantAsterisks(text: string): string {
+  return text.replace(/\*/g, "");
+}
+
 export function getGroqAssistantText(payload: unknown): string {
   if (!isRecord(payload) || !Array.isArray(payload.choices)) {
     throw new Error("Groq returned an invalid response");
@@ -21,5 +25,5 @@ export function getGroqAssistantText(payload: unknown): string {
     throw new Error("Groq returned an empty answer");
   }
 
-  return text.trim();
+  return removeAssistantAsterisks(text.trim());
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getGroqAssistantText } from "@/lib/assistant-response";
+import { getGroqAssistantText, removeAssistantAsterisks } from "@/lib/assistant-response";
 
 describe("Groq assistant response", () => {
   it("extracts the chat completion text", () => {
@@ -8,6 +8,22 @@ describe("Groq assistant response", () => {
         choices: [{ message: { role: "assistant", content: "Bonjour ASTECH." } }],
       }),
     ).toBe("Bonjour ASTECH.");
+  });
+
+  it("removes asterisk markdown markers from assistant answers", () => {
+    expect(
+      getGroqAssistantText({
+        choices: [
+          {
+            message: {
+              role: "assistant",
+              content: "1. **Fanarahamaso**\n- **Checklist**: jereo ny *kalitao*.",
+            },
+          },
+        ],
+      }),
+    ).toBe("1. Fanarahamaso\n- Checklist: jereo ny kalitao.");
+    expect(removeAssistantAsterisks("cached **answer**")).toBe("cached answer");
   });
 
   it("rejects malformed, empty, or truncated responses", () => {

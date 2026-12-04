@@ -8,6 +8,22 @@ import { askAstechAssistant } from "@/lib/data.functions";
 import { useI18n } from "@/lib/i18n";
 
 type Message = { role: "user" | "assistant"; content: string };
+const SESSION_HISTORY_KEY = "astech-assistant-history-v1";
+
+function isMessage(value: unknown): value is Message {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "role" in value &&
+    (value.role === "user" || value.role === "assistant") &&
+    "content" in value &&
+    typeof value.content === "string"
+  );
+}
+
+function isMessageList(value: unknown): value is Message[] {
+  return Array.isArray(value) && value.every(isMessage);
+}
 
 export function AssistantChat() {
   const { lang } = useI18n();
@@ -16,7 +32,39 @@ export function AssistantChat() {
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
+  const [historyReady, setHistoryReady] = useState(false);
   const messagesViewportRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    try {
+      const saved = window.sessionStorage.getItem(SESSION_HISTORY_KEY);
+      if (saved) {
+        const parsed: unknown = JSON.parse(saved);
+        if (isMessageList(parsed)) setMessages(parsed);
+        else {
+          console.error("Invalid ASTECH assistant session history");
+          window.sessionStorage.removeItem(SESSION_HISTORY_KEY);
+        }
+      }
+    } catch (error) {
+      console.error("Could not restore ASTECH assistant session history", error);
+    } finally {
+      setHistoryReady(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!historyReady) return;
+    try {
+      if (messages.length) {
+        window.sessionStorage.setItem(SESSION_HISTORY_KEY, JSON.stringify(messages));
+      } else {
+        window.sessionStorage.removeItem(SESSION_HISTORY_KEY);
+      }
+    } catch (error) {
+      console.error("Could not save ASTECH assistant session history", error);
+    }
+  }, [historyReady, messages]);
   const copy =
     lang === "mg"
       ? {
@@ -225,13 +273,14 @@ export function AssistantChat() {
                 aria-label={copy.placeholder}
                 maxLength={1200}
                 rows={2}
+                disabled={!historyReady}
                 className="min-h-10 resize-none border-0 bg-transparent px-2 py-2 shadow-none focus-visible:ring-0"
               />
               <Button
                 type="submit"
                 size="icon"
                 aria-label={copy.send}
-                disabled={sending || !input.trim()}
+                disabled={!historyReady || sending || !input.trim()}
                 className="h-10 w-10 shrink-0 rounded-xl bg-secondary p-0 text-secondary-foreground hover:bg-secondary/90"
               >
                 <Send className="h-4 w-4" aria-hidden="true" />

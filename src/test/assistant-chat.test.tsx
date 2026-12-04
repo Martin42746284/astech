@@ -27,12 +27,14 @@ import { AssistantChat } from "@/components/site/AssistantChat";
 
 describe("AssistantChat", () => {
   beforeEach(() => {
+    sessionStorage.clear();
     mocks.lang = "fr";
     mocks.askAstechAssistant.mockResolvedValue({ text: "ASTECH peut étudier votre projet." });
   });
 
   afterEach(() => {
     vi.clearAllMocks();
+    sessionStorage.clear();
   });
 
   it("opens the chat and sends a question to the server assistant", async () => {
@@ -74,5 +76,22 @@ describe("AssistantChat", () => {
     fireEvent.click(screen.getByRole("button", { name: "Sokafy ny mpanampy ASTECH" }));
     expect(screen.getByRole("dialog", { name: "Mpanampy ASTECH" })).toBeInTheDocument();
     expect(screen.getByText(/mpanampy ny ASTECH/)).toBeInTheDocument();
+  });
+
+  it("restores the conversation after remounting within the same tab session", async () => {
+    const firstRender = render(<AssistantChat />);
+    fireEvent.click(screen.getByRole("button", { name: "Ouvrir l'assistant ASTECH" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Écrivez votre question…" }), {
+      target: { value: "Pouvez-vous étudier mon projet ?" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Envoyer" }));
+    expect(await screen.findByText("ASTECH peut étudier votre projet.")).toBeInTheDocument();
+    firstRender.unmount();
+
+    render(<AssistantChat />);
+    fireEvent.click(screen.getByRole("button", { name: "Ouvrir l'assistant ASTECH" }));
+
+    expect(screen.getByText("Pouvez-vous étudier mon projet ?")).toBeInTheDocument();
+    expect(screen.getByText("ASTECH peut étudier votre projet.")).toBeInTheDocument();
   });
 });

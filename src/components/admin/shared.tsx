@@ -1,18 +1,13 @@
 import { useRef, useState } from "react";
-import { Pencil, Trash2, Plus, Loader2 } from "lucide-react";
+import { Pencil, Trash2, Plus } from "lucide-react";
 import { toast } from "sonner";
 type Scalar = string | number | null;
+import { useAdminAction } from "@/components/admin/admin-action-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAdminRows, useCrudMutate, fileToImage, slugify, type QuoteStatus } from "@/lib/data";
 import {
   capturePoster,
@@ -25,8 +20,13 @@ import {
 import { cn } from "@/lib/utils";
 
 export const TYPE_LABEL: Record<string, string> = {
-  maison: "Maison individuelle", fondation: "Fondations", "rendu-3d": "Plans / Rendu 3D", chantier: "Suivi de chantier",
-  permis: "Permis de construire", etude: "Étude et devis", autre: "Autre",
+  maison: "Maison individuelle",
+  fondation: "Fondations",
+  "rendu-3d": "Plans / Rendu 3D",
+  chantier: "Suivi de chantier",
+  permis: "Permis de construire",
+  etude: "Étude et devis",
+  autre: "Autre",
 };
 export const STATUS: Record<QuoteStatus, { l: string; c: string }> = {
   new: { l: "Nouvelle", c: "bg-success/15 text-success" },
@@ -35,7 +35,11 @@ export const STATUS: Record<QuoteStatus, { l: string; c: string }> = {
   archived: { l: "Archivée", c: "bg-muted text-muted-foreground" },
 };
 export function StatusBadge({ s }: { s: QuoteStatus }) {
-  return <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", STATUS[s]?.c)}>{STATUS[s]?.l}</span>;
+  return (
+    <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", STATUS[s]?.c)}>
+      {STATUS[s]?.l}
+    </span>
+  );
 }
 
 export type Field = {
@@ -60,29 +64,32 @@ export function CrudPage({
   onAddMultiplePhotos,
   hideAddButton,
 }: {
-  title: string; table: string; orderBy: string; fields: Field[];
+  title: string;
+  table: string;
+  orderBy: string;
+  fields: Field[];
   columns: { label: string; render: (r: AnyRow) => React.ReactNode }[];
   slugFrom?: string;
   onAddMultiplePhotos?: (files: File[]) => Promise<number>;
   hideAddButton?: boolean;
 }) {
+  const { runAction } = useAdminAction();
   const rows = useAdminRows<AnyRow>(table).data ?? [];
   const { save: saveRow, del: delRow } = useCrudMutate(table);
   const [edit, setEdit] = useState<Partial<AnyRow> | null>(null);
-  const [uploadingPhotos, setUploadingPhotos] = useState(false);
   const photosInput = useRef<HTMLInputElement>(null);
 
   async function addMultiplePhotos(files: FileList | null) {
     if (!files?.length || !onAddMultiplePhotos) return;
     const selected = Array.from(files);
-    setUploadingPhotos(true);
     try {
-      const count = await onAddMultiplePhotos(selected);
-      toast.success(`${count} photo${count > 1 ? "s" : ""} ajoutée${count > 1 ? "s" : ""}`);
+      await runAction("Importation des photos en cours…", async () => {
+        const count = await onAddMultiplePhotos(selected);
+        toast.success(`${count} photo${count > 1 ? "s" : ""} ajoutée${count > 1 ? "s" : ""}`);
+      });
     } catch (e) {
       toast.error("Erreur d'import : " + (e instanceof Error ? e.message : String(e)));
     } finally {
-      setUploadingPhotos(false);
       if (photosInput.current) photosInput.current.value = "";
     }
   }
@@ -94,21 +101,30 @@ export function CrudPage({
       if (req && !edit[f.name]) return toast.error(`« ${f.label} » est obligatoire`);
     }
     const data: Record<string, Scalar> = {};
-    fields.forEach((f) => (data[f.name] = (edit[f.name] ?? (f.type === "checkbox" ? 0 : null)) as Scalar));
-    if (slugFrom) data.slug = (edit.slug as string) || slugify(String(edit[slugFrom] ?? "")) + (edit.id ? "" : "-" + Date.now().toString(36));
+    fields.forEach(
+      (f) => (data[f.name] = (edit[f.name] ?? (f.type === "checkbox" ? 0 : null)) as Scalar),
+    );
+    if (slugFrom)
+      data.slug =
+        (edit.slug as string) ||
+        slugify(String(edit[slugFrom] ?? "")) + (edit.id ? "" : "-" + Date.now().toString(36));
     try {
-      await saveRow(data, edit.id);
-      toast.success("Enregistré");
-      setEdit(null);
+      await runAction("Enregistrement en cours…", async () => {
+        await saveRow(data, edit.id);
+        toast.success("Enregistré");
+        setEdit(null);
+      });
     } catch (e) {
       toast.error("Erreur : " + (e as Error).message);
     }
   }
   async function confirmDelete(id: number) {
     try {
-      await delRow(id);
-      toast.success("Suppression effectuée", {
-        description: "L’élément a été supprimé avec succès.",
+      await runAction("Suppression en cours…", async () => {
+        await delRow(id);
+        toast.success("Suppression effectuée", {
+          description: "L’élément a été supprimé avec succès.",
+        });
       });
     } catch (e) {
       toast.error("Suppression impossible", {
@@ -147,17 +163,15 @@ export function CrudPage({
                 className="hidden"
                 onChange={(e) => void addMultiplePhotos(e.target.files)}
               />
-              <Button
-                variant="outline"
-                disabled={uploadingPhotos}
-                onClick={() => photosInput.current?.click()}
-              >
-                {uploadingPhotos ? "Import en cours…" : "Importer plusieurs photos"}
+              <Button variant="outline" onClick={() => photosInput.current?.click()}>
+                Importer plusieurs photos
               </Button>
             </>
           )}
           {!hideAddButton && (
-            <Button variant="cta" onClick={() => setEdit({})}><Plus /> Ajouter</Button>
+            <Button variant="cta" onClick={() => setEdit({})}>
+              <Plus /> Ajouter
+            </Button>
           )}
         </div>
       </div>
@@ -171,36 +185,84 @@ export function CrudPage({
               </div>
             ))}
             <div className="flex justify-end gap-2 border-t pt-2">
-              <Button size="icon" variant="ghost" onClick={() => setEdit(r)} aria-label="Modifier"><Pencil /></Button>
-              <Button size="icon" variant="ghost" onClick={() => del(r.id)} aria-label="Supprimer" className="text-destructive"><Trash2 /></Button>
+              <Button size="icon" variant="ghost" onClick={() => setEdit(r)} aria-label="Modifier">
+                <Pencil />
+              </Button>
+              <Button
+                size="icon"
+                variant="ghost"
+                onClick={() => del(r.id)}
+                aria-label="Supprimer"
+                className="text-destructive"
+              >
+                <Trash2 />
+              </Button>
             </div>
           </article>
         ))}
-        {rows.length === 0 && <p className="rounded-xl bg-card p-6 text-center text-sm text-muted-foreground shadow-card">Aucun élément.</p>}
+        {rows.length === 0 && (
+          <p className="rounded-xl bg-card p-6 text-center text-sm text-muted-foreground shadow-card">
+            Aucun élément.
+          </p>
+        )}
       </div>
       <div className="hidden overflow-x-auto rounded-xl bg-card shadow-card lg:block">
         <table className="w-full text-sm">
           <thead className="border-b text-left text-muted-foreground">
-            <tr>{columns.map((c) => <th key={c.label} className="p-3 font-semibold">{c.label}</th>)}<th className="p-3 text-right">Actions</th></tr>
+            <tr>
+              {columns.map((c) => (
+                <th key={c.label} className="p-3 font-semibold">
+                  {c.label}
+                </th>
+              ))}
+              <th className="p-3 text-right">Actions</th>
+            </tr>
           </thead>
           <tbody className="divide-y">
             {rows.map((r) => (
               <tr key={r.id} className="hover:bg-muted/50">
-                {columns.map((c) => <td key={c.label} className="p-3">{c.render(r)}</td>)}
+                {columns.map((c) => (
+                  <td key={c.label} className="p-3">
+                    {c.render(r)}
+                  </td>
+                ))}
                 <td className="whitespace-nowrap p-3 text-right">
-                  <Button size="icon" variant="ghost" onClick={() => setEdit(r)} aria-label="Modifier"><Pencil /></Button>
-                  <Button size="icon" variant="ghost" onClick={() => del(r.id)} aria-label="Supprimer" className="text-destructive"><Trash2 /></Button>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    onClick={() => setEdit(r)}
+                    aria-label="Modifier"
+                  >
+                    <Pencil />
+                  </Button>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    onClick={() => del(r.id)}
+                    aria-label="Supprimer"
+                    className="text-destructive"
+                  >
+                    <Trash2 />
+                  </Button>
                 </td>
               </tr>
             ))}
-            {rows.length === 0 && <tr><td className="p-6 text-center text-muted-foreground" colSpan={columns.length + 1}>Aucun élément.</td></tr>}
+            {rows.length === 0 && (
+              <tr>
+                <td className="p-6 text-center text-muted-foreground" colSpan={columns.length + 1}>
+                  Aucun élément.
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>
 
       <Dialog open={!!edit} onOpenChange={(o) => !o && setEdit(null)}>
         <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
-          <DialogHeader><DialogTitle>{edit?.id ? "Modifier" : "Ajouter"}</DialogTitle></DialogHeader>
+          <DialogHeader>
+            <DialogTitle>{edit?.id ? "Modifier" : "Ajouter"}</DialogTitle>
+          </DialogHeader>
           {edit && (
             <div className="grid gap-4 sm:grid-cols-2">
               {fields
@@ -222,26 +284,13 @@ export function CrudPage({
             </div>
           )}
           <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => setEdit(null)}>Annuler</Button>
-            <Button variant="cta" onClick={save}>Enregistrer</Button>
+            <Button variant="outline" onClick={() => setEdit(null)}>
+              Annuler
+            </Button>
+            <Button variant="cta" onClick={save}>
+              Enregistrer
+            </Button>
           </div>
-        </DialogContent>
-      </Dialog>
-      <Dialog open={uploadingPhotos} onOpenChange={() => undefined}>
-        <DialogContent
-          showCloseButton={false}
-          onEscapeKeyDown={(event) => event.preventDefault()}
-          onPointerDownOutside={(event) => event.preventDefault()}
-          onInteractOutside={(event) => event.preventDefault()}
-          className="max-w-sm text-center"
-        >
-          <DialogHeader className="items-center gap-3">
-            <Loader2 aria-hidden="true" className="h-9 w-9 animate-spin text-primary" />
-            <DialogTitle>Importation en cours</DialogTitle>
-            <DialogDescription>
-              Veuillez patienter. Les autres actions sont temporairement désactivées.
-            </DialogDescription>
-          </DialogHeader>
         </DialogContent>
       </Dialog>
     </div>
@@ -261,6 +310,7 @@ function FieldInput({
   onChange: (v: Scalar) => void;
   onPatch?: ((patch: Record<string, Scalar>) => void) | undefined;
 }) {
+  const { runAction } = useAdminAction();
   const full = f.full || f.type === "textarea" || f.type === "image" || f.type === "video";
   const required = typeof f.required === "function" ? f.required(row ?? {}) : f.required;
   const v = value == null ? "" : String(value);
@@ -306,8 +356,14 @@ function FieldInput({
             onChange={async (e) => {
               const file = e.target.files?.[0];
               if (file) {
-                onChange(await fileToImage(file));
-                onPatch?.({ type: "photo", video: null });
+                void runAction("Préparation de l’image en cours…", async () => {
+                  onChange(await fileToImage(file));
+                  onPatch?.({ type: "photo", video: null });
+                }).catch((error: unknown) => {
+                  toast.error(
+                    `Impossible de préparer l’image : ${error instanceof Error ? error.message : String(error)}`,
+                  );
+                });
               }
             }}
           />
@@ -337,6 +393,7 @@ function VideoInput({
   onPatch?: ((patch: Record<string, Scalar>) => void) | undefined;
 }) {
   const [busy, setBusy] = useState(false);
+  const { runAction } = useAdminAction();
   const [pct, setPct] = useState(0);
   const [label, setLabel] = useState("");
   const [info, setInfo] = useState<string | null>(null);
@@ -347,32 +404,34 @@ function VideoInput({
     if (!file) return;
     if (!file.type.startsWith("video/"))
       return toast.error("Le fichier sélectionné n'est pas une vidéo.");
-    setBusy(true);
-    setPct(0);
-    setInfo(null);
-    setLabel("Lecture de la vidéo…");
-    try {
-      const meta = await probeVideo(file);
-      if (meta.duration > VIDEO_MAX_DURATION) {
-        setLabel(`Durée ${formatDuration(meta.duration)} → tronquée à ${VIDEO_MAX_DURATION} s…`);
-      }
-      setLabel("Chargement du moteur de compression…");
-      const r = await compressVideo(file, (ratio) => setPct(Math.round(ratio * 100)));
-      setLabel("Capture de la vignette…");
-      const poster = await capturePoster(file);
-      onChange(r.dataUrl);
-      onPatch?.({ image: poster, type: "video" });
-      setInfo(
-        `${formatBytes(r.originalBytes)} → ${formatBytes(r.bytes)} · MP4 · ${formatDuration(r.duration)}`,
-      );
-      toast.success("Vidéo compressée");
-    } catch (err) {
-      toast.error("Compression impossible : " + (err as Error).message);
-    } finally {
-      setBusy(false);
-      setLabel("");
+    await runAction("Traitement de la vidéo en cours…", async () => {
+      setBusy(true);
       setPct(0);
-    }
+      setInfo(null);
+      setLabel("Lecture de la vidéo…");
+      try {
+        const meta = await probeVideo(file);
+        if (meta.duration > VIDEO_MAX_DURATION) {
+          setLabel(`Durée ${formatDuration(meta.duration)} → tronquée à ${VIDEO_MAX_DURATION} s…`);
+        }
+        setLabel("Chargement du moteur de compression…");
+        const r = await compressVideo(file, (ratio) => setPct(Math.round(ratio * 100)));
+        setLabel("Capture de la vignette…");
+        const poster = await capturePoster(file);
+        onChange(r.dataUrl);
+        onPatch?.({ image: poster, type: "video" });
+        setInfo(
+          `${formatBytes(r.originalBytes)} → ${formatBytes(r.bytes)} · MP4 · ${formatDuration(r.duration)}`,
+        );
+        toast.success("Vidéo compressée");
+      } catch (err) {
+        toast.error("Compression impossible : " + (err as Error).message);
+      } finally {
+        setBusy(false);
+        setLabel("");
+        setPct(0);
+      }
+    });
   }
 
   return (
