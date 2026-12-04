@@ -5,6 +5,7 @@ import {
   type AssistantAnswerCacheEntry,
   type AssistantCacheLanguage,
 } from "./assistant-cache";
+import { validateAssistantMessages, type AssistantMessage } from "./assistant-messages";
 import { getGroqAssistantText } from "./assistant-response";
 
 type Json = string | number | boolean | null | Json[] | { [k: string]: Json };
@@ -110,7 +111,6 @@ export const getGalleryVideo = createServerFn({ method: "GET" })
     return { video: String(rows[0]?.video ?? "") };
   });
 
-type AssistantMessage = { role: "user" | "assistant"; content: string };
 type AssistantQueryResponse = { results: { rows: Record<string, unknown>[] }[] };
 type AssistantCacheQueryResponse = { rows: Record<string, unknown>[] };
 
@@ -163,34 +163,6 @@ function parseAssistantCacheEntry(row: Record<string, unknown>): AssistantAnswer
     answer: value.answer,
     createdAt,
   };
-}
-
-function validateAssistantMessages(input: unknown): AssistantMessage[] {
-  if (!Array.isArray(input) || input.length === 0 || input.length > 10) {
-    throw new Error("Invalid assistant conversation");
-  }
-
-  const messages = input.map((item): AssistantMessage => {
-    if (typeof item !== "object" || item === null) throw new Error("Invalid assistant message");
-    const message = item as Record<string, unknown>;
-    if (
-      (message.role !== "user" && message.role !== "assistant") ||
-      typeof message.content !== "string" ||
-      !message.content.trim() ||
-      message.content.length > 1200
-    ) {
-      throw new Error("Invalid assistant message");
-    }
-    return { role: message.role, content: message.content.trim() };
-  });
-
-  if (
-    messages.at(-1)?.role !== "user" ||
-    messages.reduce((total, message) => total + message.content.length, 0) > 7500
-  ) {
-    throw new Error("Invalid assistant conversation");
-  }
-  return messages;
 }
 
 export const askAstechAssistant = createServerFn({ method: "POST" })

@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { limitAssistantHistory } from "@/lib/assistant-messages";
 import { askAstechAssistant } from "@/lib/data.functions";
 import { useI18n } from "@/lib/i18n";
 
@@ -91,7 +92,9 @@ export function AssistantChat() {
     setFailed(false);
     setSending(true);
     try {
-      const result = await askAstechAssistant({ data: { messages: nextMessages.slice(-10) } });
+      const result = await askAstechAssistant({
+        data: { messages: limitAssistantHistory(nextMessages) },
+      });
       setMessages((current) => [...current, { role: "assistant", content: result.text }]);
     } catch {
       setFailed(true);
