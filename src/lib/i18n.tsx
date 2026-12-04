@@ -81,6 +81,7 @@ const dict = {
   f_tooSoon: { fr: "Merci de patienter une minute avant un nouvel envoi.", mg: "Miandrasa iray minitra azafady." },
   f_submitError: { fr: "Votre demande n'a pas pu être enregistrée. Vérifiez votre connexion et réessayez.", mg: "Tsy voatahiry ny fangatahanao. Hamarino ny fifandraisana ary andramo indray." },
   f_success: { fr: "Merci ! Votre demande a bien été enregistrée. Nous vous recontactons rapidement.", mg: "Misaotra! Voaray ny fangatahanao. Hiantso anao tsy ho ela izahay." },
+  f_savedEmailError: { fr: "Votre demande est enregistrée, mais la notification par e-mail n'a pas pu être envoyée. L'équipe ASTECH devra vérifier la demande dans le tableau de bord.", mg: "Voatahiry ny fangatahanao, saingy tsy nalefa ny fampandrenesana mailaka. Tokony hijery ny fangatahana ao amin'ny tontonana fitantanana ny ekipan'ny ASTECH." },
   type_maison: { fr: "Maison individuelle", mg: "Trano tokana" },
   type_fondation: { fr: "Fondations", mg: "Fototra" },
   "type_rendu-3d": { fr: "Plans / Rendu 3D", mg: "Drafitra / Sary 3D" },

@@ -18,8 +18,9 @@ Remplacer les valeurs d’exemple dans `.env` par l’URL Neon et un secret de s
 1. Créer une base PostgreSQL Neon et copier son URL de connexion.
 2. Exécuter [`database/schema.sql`](./database/schema.sql) dans le SQL Editor Neon pour créer les tables et le contenu initial.
 3. Définir `DATABASE_URL` avec l’URL de connexion Neon et `SESSION_SECRET` avec une chaîne aléatoire longue et privée dans les variables d’environnement du projet Vercel.
-4. Configurer ces variables pour les environnements Vercel utilisés, puis déployer.
-5. Se connecter au back-office sur `/admin` avec le mot de passe initial `astech2026`, puis le remplacer immédiatement dans **Paramètres > Sécurité**.
+4. Pour recevoir les notifications de devis par e-mail, activer la validation en deux étapes du compte Google expéditeur, créer un mot de passe d’application Google, puis configurer `GMAIL_USER` et `GMAIL_APP_PASSWORD` comme variables serveur Vercel. Le destinataire est l’adresse ASTECH enregistrée dans **Paramètres > Entreprise**.
+5. Configurer ces variables pour les environnements Vercel utilisés, puis déployer.
+6. Se connecter au back-office sur `/admin` avec le mot de passe initial `astech2026`, puis le remplacer immédiatement dans **Paramètres > Sécurité**.
 
 Les données SQLite éventuellement présentes dans un ancien navigateur ne sont pas migrées automatiquement vers Neon.
 

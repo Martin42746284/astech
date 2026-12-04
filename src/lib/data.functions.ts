@@ -113,18 +113,46 @@ export const submitQuote = createServerFn({ method: "POST" })
     if (!PROJECT_TYPES.includes(data.project_type)) throw new Error("Invalid project type");
     if (data.consent !== true) throw new Error("Consent is required");
     if (data.attachment && data.attachment.length >= 6_000_000) throw new Error("Attachment is too large");
-    const { neonExecute, neonUserError } = await db();
+    const { neonExecute, neonQuery, neonUserError } = await db();
+    let quoteId: number;
     try {
       const inserted = await neonExecute(
         "insert into quotes (name, phone, email, project_type, location, budget, surface, message, attachment, attachment_name, consent) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,1) returning id",
         [name, phone, s(data.email, 200), data.project_type, s(data.location, 200), s(data.budget, 100), s(data.surface, 100), message,
          data.attachment ?? null, s(data.attachment_name, 100)],
       );
-      return { ok: true as const, id: num(inserted.rows[0]?.id) };
+      quoteId = num(inserted.rows[0]?.id);
     } catch (err) {
       console.error(err);
       throw new Error(neonUserError(err).message);
     }
+
+    let notificationSent = false;
+    try {
+      const { rows } = await neonQuery("select value from settings where key = 'email' limit 1");
+      const recipient = String(rows[0]?.value ?? "").trim();
+      if (!recipient) throw new Error("The ASTECH notification email is not configured");
+      const { sendQuoteNotification } = await import("./email.server");
+      await sendQuoteNotification({
+        id: quoteId,
+        to: recipient,
+        name,
+        phone,
+        email: s(data.email, 200),
+        projectType: data.project_type,
+        location: s(data.location, 200),
+        budget: s(data.budget, 100),
+        surface: s(data.surface, 100),
+        message,
+        attachment: data.attachment ?? null,
+        attachmentName: s(data.attachment_name, 100),
+      });
+      notificationSent = true;
+    } catch (err) {
+      console.error("Quote email notification failed", { quoteId, error: err });
+    }
+
+    return { ok: true as const, id: quoteId, notificationSent };
   });
 
 export const trackVisit = createServerFn({ method: "POST" })

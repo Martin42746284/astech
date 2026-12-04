@@ -32,6 +32,7 @@ function Page() {
   const s = settings.data ?? {};
   const [errors, setErrors] = useState<Errors>({});
   const [done, setDone] = useState(false);
+  const [notificationFailed, setNotificationFailed] = useState(false);
   const [busy, setBusy] = useState(false);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -65,7 +66,8 @@ function Page() {
         attachment = file.type.startsWith("image/") ? await fileToImage(file) : await fileToDataUrl(file);
         attachmentName = file.name.replace(/[^\w.\- ]/g, "_").slice(0, 100);
       }
-      await submitQuote({ data: { ...parsed.data, attachment, attachment_name: attachmentName } });
+      const result = await submitQuote({ data: { ...parsed.data, attachment, attachment_name: attachmentName } });
+      setNotificationFailed(!result.notificationSent);
       localStorage.setItem("astech-last-quote", String(Date.now()));
       setDone(true);
     } catch (error) {
@@ -109,7 +111,7 @@ function Page() {
           {done ? (
             <div className="py-12 text-center">
               <CheckCircle2 className="mx-auto h-14 w-14 text-success" />
-              <p className="mt-4 text-lg font-semibold">{t("f_success")}</p>
+              <p className="mt-4 text-lg font-semibold">{t(notificationFailed ? "f_savedEmailError" : "f_success")}</p>
               <Button variant="outline" className="mt-6" asChild><Link to="/">{t("backHome")}</Link></Button>
             </div>
           ) : (
