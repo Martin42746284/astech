@@ -83,6 +83,7 @@ function BannerSlideshow({ className }: { className?: string }) {
   );
 }
 import { Logo } from "./Logo";
+import { AssistantChat } from "./AssistantChat";
 import { useI18n, type DictKey } from "@/lib/i18n";
 import { useSettings, waLink, telLink } from "@/lib/data";
 import { trackVisit, trackWhatsapp as trackWhatsappFn } from "@/lib/data.functions";
@@ -211,6 +212,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
         </div>
       </footer>
 
+      <AssistantChat />
       <a
         href={waLink(s.whatsapp, t("waMsg"))}
         onClick={trackWhatsapp}

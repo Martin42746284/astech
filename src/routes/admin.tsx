@@ -1,6 +1,22 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
-import { LayoutDashboard, Wrench, Images, Frame, Inbox, HelpCircle, MessageSquareQuote, Settings, LogOut, ExternalLink, Menu, X } from "lucide-react";
+import {
+  LayoutDashboard,
+  Wrench,
+  Images,
+  Frame,
+  Inbox,
+  HelpCircle,
+  MessageSquareQuote,
+  Settings,
+  LogOut,
+  ExternalLink,
+  Menu,
+  X,
+  Eye,
+  EyeOff,
+  Home,
+} from "lucide-react";
 import { Logo } from "@/components/site/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -73,6 +89,7 @@ function AdminLayout() {
 
 function Login({ onOk }: { onOk: () => void }) {
   const [err, setErr] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const pwd = String(new FormData(e.currentTarget).get("pwd"));
@@ -85,9 +102,33 @@ function Login({ onOk }: { onOk: () => void }) {
         <Logo light={false} />
         <h1 className="mt-6 text-xl font-bold">Accès back-office</h1>
         <p className="text-sm text-muted-foreground">Saisissez le mot de passe administrateur.</p>
-        <Input name="pwd" type="password" autoFocus className="mt-4" aria-label="Mot de passe" />
+        <div className="relative mt-4">
+          <Input
+            name="pwd"
+            type={showPassword ? "text" : "password"}
+            autoFocus
+            autoComplete="current-password"
+            className="pr-11"
+            aria-label="Mot de passe"
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+            aria-pressed={showPassword}
+            className="absolute right-1 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          </button>
+        </div>
         {err && <p className="mt-2 text-sm text-destructive">Mot de passe incorrect.</p>}
         <Button type="submit" variant="cta" className="mt-4 w-full">Se connecter</Button>
+        <Button asChild variant="outline" className="mt-3 w-full">
+          <Link to="/">
+            <Home />
+            Retour à l’accueil
+          </Link>
+        </Button>
       </form>
     </div>
   );
