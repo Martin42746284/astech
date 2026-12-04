@@ -1,11 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Building2, Layers, ShieldCheck, MessageCircle, Star } from "lucide-react";
+import { Building2, Layers, ShieldCheck, Star } from "lucide-react";
 import { useEffect, useState } from "react";
 import hero from "@/assets/hero.jpg";
 import chantier from "@/assets/chantier.jpg";
 import fondation from "@/assets/fondation.jpg";
 import rendu3d from "@/assets/rendu3d.jpg";
 import { SiteLayout, CtaBanner, trackWhatsapp } from "@/components/site/SiteLayout";
+import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { ServiceCard, ProjectCard, SectionHead } from "@/components/site/Cards";
 import { QueryState } from "@/components/site/QueryState";
 import { Button } from "@/components/ui/button";
@@ -128,7 +129,7 @@ function Index() {
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild size="lg" variant="cta"><Link to="/contact">{t("quote")} →</Link></Button>
             <Button asChild size="lg" variant="ghostLight">
-              <a href={waLink(s.whatsapp, t("waMsg"))} onClick={trackWhatsapp} target="_blank" rel="noreferrer"><MessageCircle /> WhatsApp</a>
+              <a href={waLink(s.whatsapp, t("waMsg"))} onClick={trackWhatsapp} target="_blank" rel="noreferrer"><WhatsAppIcon className="h-5 w-5" /> WhatsApp</a>
             </Button>
           </div>
           <div className="mt-16 grid max-w-3xl grid-cols-3 gap-4 border-t border-secondary-foreground/20 pt-6">

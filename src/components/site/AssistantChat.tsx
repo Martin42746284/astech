@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import { Bot, Send, X } from "lucide-react";
+import { Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { askAstechAssistant } from "@/lib/data.functions";
@@ -15,35 +15,70 @@ export function AssistantChat() {
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
+  const messagesViewportRef = useRef<HTMLDivElement>(null);
   const copy =
     lang === "mg"
       ? {
           title: "Mpanampy ASTECH",
+          subtitle: "Torohevitra BTP",
+          assistantLabel: "ASTECH IA",
           greeting:
-            "Manao ahoana! Afaka mamaly amin'ny teny frantsay, anglisy na malagasy aho. Anontanio momba ny tolotray na ny fanorenana.",
+            "Manao ahoana ! Izaho dia mpanampy ny ASTECH. Anontanio momba ny tolotray na ny fanorenana.",
           placeholder: "Soraty eto ny fanontanianao…",
           send: "Alefaso",
-          close: "Hidio ny mpanampy",
+          close: "Hidio",
           open: "Sokafy ny mpanampy ASTECH",
           contact: "Hangataka tombam-bidy",
-          privacy:
-            "Aza manoratra angon-drakitra manokana. Ampiasao ny taratasy fangatahana tombam-bidy.",
+          suggestions: [
+            {
+              label: "Tolotra ASTECH",
+              question: "Inona avy ny tolotra ASTECH any Nosy Be?",
+            },
+            {
+              label: "Fanorenana",
+              question: "Inona no tokony ho fantatra alohan'ny hanorenana trano?",
+            },
+            {
+              label: "Fanontaniana BTP",
+              question: "Ahoana no fisafidianana fondation mety?",
+            },
+          ],
           error:
             "Tsy afaka mamaly ny mpanampy amin'izao fotoana izao. Mifandraisa aminay amin'ny alalan'ny taratasy.",
         }
       : {
           title: "Assistant ASTECH",
+          subtitle: "Conseils BTP",
+          assistantLabel: "ASTECH IA",
           greeting:
-            "Bonjour ! Je peux répondre en français, anglais ou malgache. Posez vos questions sur nos services ou le BTP.",
+            "Bonjour ! Je suis l'Assistant d'ASTECH. Posez vos questions sur nos services ou le BTP.",
           placeholder: "Écrivez votre question…",
           send: "Envoyer",
-          close: "Fermer l'assistant",
+          close: "Fermer",
           open: "Ouvrir l'assistant ASTECH",
           contact: "Demander un devis",
-          privacy: "N’indiquez pas de données personnelles. Pour un devis, utilisez le formulaire.",
+          suggestions: [
+            {
+              label: "Services ASTECH",
+              question: "Quels services ASTECH propose-t-elle à Nosy Be ?",
+            },
+            {
+              label: "Construire à Nosy Be",
+              question: "Quels points prévoir pour construire à Nosy Be ?",
+            },
+            {
+              label: "Question BTP",
+              question: "Comment choisir une fondation adaptée ?",
+            },
+          ],
           error:
             "L’assistant ne peut pas répondre pour le moment. Vous pouvez nous contacter via le formulaire.",
         };
+
+  useEffect(() => {
+    const viewport = messagesViewportRef.current;
+    if (viewport) viewport.scrollTop = viewport.scrollHeight;
+  }, [failed, messages, open, sending]);
 
   async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -71,52 +106,115 @@ export function AssistantChat() {
         <section
           role="dialog"
           aria-label={copy.title}
-          className="fixed bottom-24 right-4 z-50 flex h-[min(70vh,36rem)] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-xl border bg-card shadow-card sm:right-6"
+          className="fixed bottom-4 right-4 z-[60] flex h-[min(calc(100dvh-2rem),44rem)] w-[calc(100vw-3rem)] max-w-md flex-col overflow-hidden rounded-[1.75rem] border border-border/70 bg-card shadow-2xl shadow-secondary/25 ring-1 ring-black/5 sm:right-6"
         >
-          <header className="flex items-center justify-between bg-secondary px-4 py-3 text-secondary-foreground">
-            <div className="flex items-center gap-2 font-semibold">
-              <Bot className="h-5 w-5" />
-              {copy.title}
+          <header className="relative flex shrink-0 items-center gap-3 overflow-hidden bg-gradient-to-br from-secondary via-secondary to-accent px-5 py-4 text-secondary-foreground">
+            <div className="absolute -right-8 -top-12 h-32 w-32 rounded-full bg-primary/10 blur-2xl" />
+            <div className="relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-primary font-display text-lg font-black tracking-[-0.08em] text-primary-foreground shadow-glow">
+              AI
+            </div>
+            <div className="relative min-w-0 flex-1">
+              <p className="truncate text-sm font-extrabold tracking-tight">{copy.title}</p>
+              <p className="mt-0.5 truncate text-[11px] font-medium text-secondary-foreground/75">
+                {copy.subtitle}
+              </p>
             </div>
             <button
               type="button"
               onClick={() => setOpen(false)}
               aria-label={copy.close}
-              className="rounded p-1 hover:bg-secondary-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="relative rounded-full border border-white/15 bg-white/10 px-3 py-2 text-xs font-semibold transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <X className="h-5 w-5" />
+              {copy.close}
             </button>
           </header>
 
-          <div className="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
-            {messages.length === 0 && (
-              <p className="max-w-[90%] whitespace-pre-wrap rounded-lg bg-muted p-3 text-sm">
-                {copy.greeting}
-              </p>
-            )}
-            {messages.map((message, index) => (
-              <p
-                key={`${index}-${message.role}`}
-                className={`max-w-[90%] whitespace-pre-wrap break-words rounded-lg p-3 text-sm ${message.role === "user" ? "ml-auto bg-primary text-primary-foreground" : "bg-muted"}`}
-              >
-                {message.content}
-              </p>
-            ))}
-            {sending && (
-              <p className="text-sm text-muted-foreground" role="status">
-                {lang === "mg" ? "Mieritreritra…" : "L’assistant rédige une réponse…"}
-              </p>
-            )}
-            {failed && (
-              <p className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive" role="alert">
-                {copy.error}
-              </p>
-            )}
+          <div
+            ref={messagesViewportRef}
+            role="log"
+            className="min-h-0 flex-1 overflow-y-auto bg-gradient-to-b from-muted/50 to-background p-4 sm:p-5"
+            aria-live="polite"
+          >
+            <div className="space-y-4">
+              {messages.length === 0 && (
+                <>
+                  <div className="flex items-end gap-2">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-secondary text-[10px] font-black tracking-[-0.08em] text-primary">
+                      AI
+                    </span>
+                    <div className="max-w-[88%] rounded-2xl rounded-bl-md border border-border/70 bg-card p-3.5 shadow-sm">
+                      <p className="mb-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-accent">
+                        {copy.assistantLabel}
+                      </p>
+                      <p className="whitespace-pre-wrap text-sm leading-relaxed text-card-foreground">
+                        {copy.greeting}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2 pl-10">
+                    {copy.suggestions.map((suggestion) => (
+                      <button
+                        key={suggestion.label}
+                        type="button"
+                        onClick={() => setInput(suggestion.question)}
+                        className="rounded-full border border-border bg-card px-3 py-1.5 text-left text-xs font-semibold text-secondary shadow-sm transition hover:border-accent/40 hover:bg-accent/5 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        {suggestion.label}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+              {messages.map((message, index) => (
+                <div
+                  key={`${index}-${message.role}`}
+                  className={`flex items-end gap-2 ${message.role === "user" ? "justify-end" : ""}`}
+                >
+                  {message.role === "assistant" && (
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-secondary text-[10px] font-black tracking-[-0.08em] text-primary">
+                      AI
+                    </span>
+                  )}
+                  <p
+                    className={`max-w-[86%] whitespace-pre-wrap break-words rounded-2xl p-3.5 text-sm leading-relaxed shadow-sm ${
+                      message.role === "user"
+                        ? "rounded-br-md bg-secondary text-secondary-foreground"
+                        : "rounded-bl-md border border-border/70 bg-card text-card-foreground"
+                    }`}
+                  >
+                    {message.content}
+                  </p>
+                </div>
+              ))}
+              {sending && (
+                <div className="flex items-end gap-2">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-secondary text-[10px] font-black tracking-[-0.08em] text-primary">
+                    AI
+                  </span>
+                  <p
+                    className="rounded-2xl rounded-bl-md border border-border/70 bg-card px-3.5 py-3 text-sm text-muted-foreground shadow-sm"
+                    role="status"
+                  >
+                    {lang === "mg" ? "Mieritreritra…" : "L’assistant rédige une réponse…"}
+                  </p>
+                </div>
+              )}
+              {failed && (
+                <p
+                  className="ml-10 rounded-2xl border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive"
+                  role="alert"
+                >
+                  {copy.error}
+                </p>
+              )}
+            </div>
           </div>
 
-          <div className="space-y-2 border-t p-3">
-            <p className="text-xs text-muted-foreground">{copy.privacy}</p>
-            <form onSubmit={sendMessage} className="flex items-end gap-2">
+          <div className="shrink-0 space-y-3 border-t border-border/70 bg-card p-3.5 sm:p-4">
+            <form
+              onSubmit={sendMessage}
+              className="flex items-end gap-2 rounded-2xl border border-input bg-background p-2 shadow-sm transition focus-within:border-accent/50 focus-within:ring-2 focus-within:ring-ring/30"
+            >
               <Textarea
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
@@ -124,18 +222,19 @@ export function AssistantChat() {
                 aria-label={copy.placeholder}
                 maxLength={1200}
                 rows={2}
-                className="min-h-10 resize-none"
+                className="min-h-10 resize-none border-0 bg-transparent px-2 py-2 shadow-none focus-visible:ring-0"
               />
               <Button
                 type="submit"
                 size="icon"
                 aria-label={copy.send}
                 disabled={sending || !input.trim()}
+                className="h-10 w-10 shrink-0 rounded-xl bg-secondary p-0 text-secondary-foreground hover:bg-secondary/90"
               >
-                <Send className="h-4 w-4" />
+                <Send className="h-4 w-4" aria-hidden="true" />
               </Button>
             </form>
-            <Button asChild variant="outline" size="sm" className="w-full">
+            <Button asChild variant="cta" size="sm" className="w-full rounded-xl">
               <Link to="/contact">{copy.contact}</Link>
             </Button>
           </div>
@@ -145,10 +244,11 @@ export function AssistantChat() {
         <button
           type="button"
           onClick={() => setOpen(true)}
+          aria-haspopup="dialog"
           aria-label={copy.open}
-          className="fixed bottom-24 right-5 z-50 grid h-14 w-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-glow transition-transform hover:scale-110"
+          className="fixed bottom-24 right-4 z-[60] grid h-16 w-16 place-items-center rounded-full border-2 border-white/25 bg-secondary text-primary shadow-2xl shadow-secondary/35 transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:right-6"
         >
-          <Bot className="h-7 w-7" />
+          <span className="font-display text-lg font-black tracking-[-0.08em]">AI</span>
         </button>
       )}
     </>

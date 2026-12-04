@@ -36,16 +36,32 @@ describe("AssistantChat", () => {
   });
 
   it("opens the chat and sends a question to the server assistant", async () => {
-    render(<AssistantChat />);
+    const { container } = render(<AssistantChat />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Ouvrir l'assistant ASTECH" }));
+    const openButton = screen.getByRole("button", { name: "Ouvrir l'assistant ASTECH" });
+    expect(openButton).toHaveTextContent("AI");
+    expect(openButton).not.toHaveTextContent("Assistant IA");
+    expect(container.querySelector("svg")).toBeNull();
+    fireEvent.click(openButton);
     expect(screen.getByRole("dialog", { name: "Assistant ASTECH" })).toBeInTheDocument();
+    expect(screen.getByText("Conseils BTP")).toBeInTheDocument();
+    const sendButton = screen.getByRole("button", { name: "Envoyer" });
+    expect(sendButton.querySelector("svg")).toBeInTheDocument();
+    expect(container.querySelectorAll("svg")).toHaveLength(1);
 
+    const viewport = screen.getByRole("log");
+    Object.defineProperty(viewport, "scrollHeight", { configurable: true, value: 600 });
+    Object.defineProperty(viewport, "scrollTop", {
+      configurable: true,
+      writable: true,
+      value: 0,
+    });
     const input = screen.getByRole("textbox", { name: "Écrivez votre question…" });
     fireEvent.change(input, { target: { value: "Pouvez-vous étudier mon projet ?" } });
-    fireEvent.click(screen.getByRole("button", { name: "Envoyer" }));
+    fireEvent.click(sendButton);
 
     expect(await screen.findByText("ASTECH peut étudier votre projet.")).toBeInTheDocument();
+    expect(viewport.scrollTop).toBe(600);
     expect(mocks.askAstechAssistant).toHaveBeenCalledWith({
       data: { messages: [{ role: "user", content: "Pouvez-vous étudier mon projet ?" }] },
     });
@@ -57,6 +73,6 @@ describe("AssistantChat", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Sokafy ny mpanampy ASTECH" }));
     expect(screen.getByRole("dialog", { name: "Mpanampy ASTECH" })).toBeInTheDocument();
-    expect(screen.getByText(/frantsay, anglisy na malagasy/)).toBeInTheDocument();
+    expect(screen.getByText(/mpanampy ny ASTECH/)).toBeInTheDocument();
   });
 });

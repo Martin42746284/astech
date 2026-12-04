@@ -18,7 +18,7 @@ Remplacer les valeurs d’exemple dans `.env` par l’URL Neon et un secret de s
 1. Créer une base PostgreSQL Neon et copier son URL de connexion.
 2. Exécuter [`database/schema.sql`](./database/schema.sql) dans le SQL Editor Neon pour créer les tables et le contenu initial.
 3. Définir `DATABASE_URL` avec l’URL de connexion Neon et `SESSION_SECRET` avec une chaîne aléatoire longue et privée dans les variables d’environnement du projet Vercel.
-4. Pour l’assistant IA, créer une clé Gemini API et la configurer comme variable serveur `GEMINI_API_KEY` dans Vercel. Ne jamais l’exposer avec un préfixe `VITE_`.
+4. Pour l’assistant IA, créer une clé API Groq et la configurer comme variable serveur `GROQ_API_KEY` dans Vercel, avec `GROQ_MODEL` défini à `openai/gpt-oss-120b`. Ne jamais exposer ces variables avec un préfixe `VITE_`. Les réponses aux questions générales identiques ou très proches sont réutilisées pendant 30 jours depuis Neon ; le cache ignore les questions qui contiennent des chiffres, des coordonnées ou des formulations détectées comme personnelles.
 5. Pour recevoir les notifications de devis par e-mail, activer la validation en deux étapes du compte Google expéditeur, créer un mot de passe d’application Google, puis configurer `GMAIL_USER` et `GMAIL_APP_PASSWORD` comme variables serveur Vercel. Le destinataire est l’adresse ASTECH enregistrée dans **Paramètres > Entreprise**.
 6. Configurer ces variables pour les environnements Vercel utilisés, puis déployer.
 7. Se connecter au back-office sur `/admin` avec le mot de passe initial `astech2026`, puis le remplacer immédiatement dans **Paramètres > Sécurité**.

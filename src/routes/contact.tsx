@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
-import { Phone, Mail, MapPin, Clock, MessageCircle, CheckCircle2 } from "lucide-react";
+import { Phone, Mail, MapPin, Clock, CheckCircle2 } from "lucide-react";
 import { SiteLayout, PageBanner, trackWhatsapp } from "@/components/site/SiteLayout";
+import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { Button } from "@/components/ui/button";
 import { QueryState } from "@/components/site/QueryState";
 import { Input } from "@/components/ui/input";
@@ -103,7 +104,7 @@ function Page() {
           </QueryState>
           <div className="flex items-center justify-between gap-4 rounded-xl bg-secondary p-5 text-secondary-foreground">
             <p className="text-sm font-semibold">{t("preferWa")}</p>
-            <Button asChild variant="ghostLight" size="sm"><a href={waLink(s.whatsapp, t("waMsg"))} onClick={trackWhatsapp} target="_blank" rel="noreferrer"><MessageCircle /> WhatsApp</a></Button>
+            <Button asChild variant="ghostLight" size="sm"><a href={waLink(s.whatsapp, t("waMsg"))} onClick={trackWhatsapp} target="_blank" rel="noreferrer"><WhatsAppIcon className="h-4 w-4" /> WhatsApp</a></Button>
           </div>
         </div>
 

@@ -4,7 +4,7 @@ import heroImg from "@/assets/hero.jpg";
 import chantierImg from "@/assets/chantier.jpg";
 import fondationImg from "@/assets/fondation.jpg";
 import rendu3dImg from "@/assets/rendu3d.jpg";
-import { Menu, X, Phone, Mail, Facebook, MessageCircle } from "lucide-react";
+import { Menu, X, Phone, Mail, Facebook } from "lucide-react";
 
 const SLIDESHOW_IMAGES = [heroImg, chantierImg, fondationImg, rendu3dImg] as const;
 
@@ -84,6 +84,7 @@ function BannerSlideshow({ className }: { className?: string }) {
 }
 import { Logo } from "./Logo";
 import { AssistantChat } from "./AssistantChat";
+import { WhatsAppIcon } from "./WhatsAppIcon";
 import { useI18n, type DictKey } from "@/lib/i18n";
 import { useSettings, waLink, telLink } from "@/lib/data";
 import { trackVisit, trackWhatsapp as trackWhatsappFn } from "@/lib/data.functions";
@@ -198,7 +199,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
             <h3 className="mb-3 font-semibold">{t("followUs")}</h3>
             <div className="flex gap-3">
               <a href={s.facebook} target="_blank" rel="noreferrer" aria-label="Facebook" className="rounded-full bg-secondary p-2 hover:text-primary"><Facebook className="h-5 w-5" /></a>
-              <a href={waLink(s.whatsapp, t("waMsg"))} onClick={trackWhatsapp} target="_blank" rel="noreferrer" aria-label="WhatsApp" className="rounded-full bg-secondary p-2 hover:text-primary"><MessageCircle className="h-5 w-5" /></a>
+              <a href={waLink(s.whatsapp, t("waMsg"))} onClick={trackWhatsapp} target="_blank" rel="noreferrer" aria-label="WhatsApp" className="rounded-full bg-secondary p-2 hover:text-primary"><WhatsAppIcon className="h-5 w-5" /></a>
             </div>
             <h3 className="mb-2 mt-6 font-semibold">{t("legalInfo")}</h3>
             <Link to="/mentions-legales" className="text-sm opacity-80 hover:text-primary">{t("legal")}</Link>
@@ -219,9 +220,10 @@ export function SiteLayout({ children }: { children: ReactNode }) {
         target="_blank"
         rel="noreferrer"
         aria-label="WhatsApp"
-        className="fixed bottom-5 right-5 z-50 grid h-14 w-14 place-items-center rounded-full bg-whatsapp text-success-foreground shadow-glow transition-transform hover:scale-110"
+        title="Contacter ASTECH sur WhatsApp"
+        className="fixed bottom-5 right-5 z-50 grid h-14 w-14 place-items-center rounded-full bg-whatsapp text-success-foreground shadow-glow transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-whatsapp focus-visible:ring-offset-2"
       >
-        <MessageCircle className="h-7 w-7" />
+        <WhatsAppIcon className="h-7 w-7" />
       </a>
     </div>
   );
@@ -257,7 +259,7 @@ export function CtaBanner() {
           <div className="mt-6 flex flex-wrap gap-3">
             <Button asChild variant="cta"><Link to="/contact">{t("quote")} →</Link></Button>
             <Button asChild variant="ghostLight">
-              <a href={waLink(s.whatsapp, t("waMsg"))} onClick={trackWhatsapp} target="_blank" rel="noreferrer"><MessageCircle className="h-4 w-4" /> WhatsApp</a>
+              <a href={waLink(s.whatsapp, t("waMsg"))} onClick={trackWhatsapp} target="_blank" rel="noreferrer"><WhatsAppIcon className="h-4 w-4" /> WhatsApp</a>
             </Button>
           </div>
         </div>

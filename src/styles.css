@@ -71,7 +71,7 @@
   --accent-foreground: oklch(0.99 0 0);
   --success: oklch(0.62 0.15 150);
   --success-foreground: oklch(0.99 0 0);
-  --whatsapp: oklch(0.68 0.17 150);
+  --whatsapp: #25d366;
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.99 0 0);
   --border: oklch(0.91 0.012 255);
